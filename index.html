@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#116466" />
+    <title>SuperMart Task Hub</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <div class="brand-mark">SM</div>
+          <div>
+            <p class="eyebrow">Supermarket Ops</p>
+            <h1>Task Hub</h1>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Primary">
+          <button class="nav-tab active" data-view="dashboard" type="button">
+            <span class="icon">D</span>
+            Dashboard
+          </button>
+          <button class="nav-tab" data-view="tasks" type="button">
+            <span class="icon">T</span>
+            Tasks
+          </button>
+          <button class="nav-tab" data-view="people" type="button">
+            <span class="icon">P</span>
+            People
+          </button>
+          <button class="nav-tab" data-view="calls" type="button">
+            <span class="icon">C</span>
+            Calls
+          </button>
+          <button class="nav-tab" data-view="issues" type="button">
+            <span class="icon">!</span>
+            Blockages
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <section class="topbar">
+          <div>
+            <p class="eyebrow">Today</p>
+            <h2 id="todayTitle">Store Opening Checklist</h2>
+          </div>
+          <div class="topbar-actions">
+            <div id="adminBadge" class="admin-badge">Staff mode</div>
+            <button id="adminToggleBtn" class="secondary-action" type="button">Admin login</button>
+            <button id="seedBtn" class="secondary-action" type="button">Load sample data</button>
+          </div>
+        </section>
+
+        <section id="dashboard" class="view active-view">
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Employees</span>
+              <strong id="employeeCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Teams</span>
+              <strong id="teamCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Open Tasks</span>
+              <strong id="openTaskCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Blockages</span>
+              <strong id="blockageCount">0</strong>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Daily Status Calls</h3>
+                <span class="pill">Morning + Evening</span>
+              </div>
+              <div id="callSummary" class="call-summary"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Scheduled Meetings</h3>
+                <span class="pill">Admin planned</span>
+              </div>
+              <div id="meetingSummary" class="meeting-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Recently Done</h3>
+                <span class="pill">Photo proof</span>
+              </div>
+              <div id="recentDone" class="activity-list empty-state"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="tasks" class="view">
+          <div class="workspace">
+            <form id="taskForm" class="panel form-panel admin-only">
+              <div class="panel-heading">
+                <h3 id="taskFormTitle">Add Task</h3>
+                <span class="pill">Admin only</span>
+              </div>
+              <input id="editingTaskId" type="hidden" />
+              <label>
+                Task name
+                <input id="taskName" required placeholder="Restock dairy fridge" />
+              </label>
+              <label>
+                Team
+                <select id="taskTeam"></select>
+              </label>
+              <label>
+                Assign to
+                <select id="taskAssignee"></select>
+              </label>
+              <label>
+                Due time
+                <input id="taskDue" type="time" />
+              </label>
+              <div class="task-actions">
+                <button id="saveTaskBtn" class="primary-action" type="submit">Add task</button>
+                <button id="cancelEditTaskBtn" class="secondary-action" type="button" hidden>Cancel edit</button>
+              </div>
+            </form>
+
+            <section class="panel suggestion-panel admin-only">
+              <div class="panel-heading">
+                <h3>Suggested Tasks</h3>
+                <span class="pill">Admin adds</span>
+              </div>
+              <div id="suggestedTasks" class="suggestion-list"></div>
+            </section>
+
+            <div class="kanban" aria-live="polite">
+              <section class="column" data-status="Todo">
+                <div class="column-heading">
+                  <h3>Todo</h3>
+                  <span id="todoCount">0</span>
+                </div>
+                <div id="todoTasks" class="task-list"></div>
+              </section>
+              <section class="column" data-status="In Progress">
+                <div class="column-heading">
+                  <h3>In Progress</h3>
+                  <span id="progressCount">0</span>
+                </div>
+                <div id="progressTasks" class="task-list"></div>
+              </section>
+              <section class="column" data-status="Done">
+                <div class="column-heading">
+                  <h3>Done</h3>
+                  <span id="doneCount">0</span>
+                </div>
+                <div id="doneTasks" class="task-list"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section id="people" class="view">
+          <div class="workspace two-column">
+            <form id="employeeForm" class="panel form-panel admin-only">
+              <div class="panel-heading">
+                <h3>Employee Details</h3>
+                <span class="pill">Admin only</span>
+              </div>
+              <label>
+                Name
+                <input id="employeeName" required placeholder="Priya Shah" />
+              </label>
+              <label>
+                Mobile number
+                <input id="employeeMobile" required inputmode="tel" placeholder="+91 98765 43210" />
+              </label>
+              <label>
+                Employee ID
+                <input id="employeeId" required placeholder="SM-1042" />
+              </label>
+              <label>
+                ID details
+                <input id="employeeIdDetails" placeholder="Aadhaar/PAN verified" />
+              </label>
+              <label>
+                Team
+                <select id="employeeTeam"></select>
+              </label>
+              <button class="primary-action" type="submit">Add employee</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Teams</h3>
+              </div>
+              <form id="teamForm" class="inline-form admin-only">
+                <input id="teamName" required placeholder="Fresh Produce" />
+                <button class="secondary-action" type="submit">Add</button>
+              </form>
+              <div id="teamList" class="tag-list"></div>
+              <div id="employeeList" class="person-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="calls" class="view">
+          <div class="workspace two-column">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Status Call Attendance</h3>
+                <span class="pill" id="callDate"></span>
+              </div>
+              <div class="segmented">
+                <button class="segment active" data-call="morning" type="button">Morning</button>
+                <button class="segment" data-call="evening" type="button">Evening</button>
+              </div>
+              <div id="attendanceList" class="attendance-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Private Calls & Messages</h3>
+              </div>
+              <label>
+                Team member
+                <select id="chatMember"></select>
+              </label>
+              <div class="comm-actions">
+                <button id="privateCallBtn" class="secondary-action" type="button">Start private call</button>
+                <a id="phoneLink" class="secondary-action" href="#">Dial mobile</a>
+              </div>
+              <form id="messageForm" class="message-form">
+                <textarea id="messageText" required rows="4" placeholder="Send a private note"></textarea>
+                <button class="primary-action" type="submit">Send message</button>
+              </form>
+              <div id="messageThread" class="message-thread"></div>
+            </section>
+
+            <form id="meetingForm" class="panel form-panel admin-only">
+              <div class="panel-heading">
+                <h3>Schedule Meeting</h3>
+                <span class="pill">Admin only</span>
+              </div>
+              <label>
+                Meeting title
+                <input id="meetingTitle" required placeholder="Store opening review" />
+              </label>
+              <label>
+                Team
+                <select id="meetingTeam"></select>
+              </label>
+              <label>
+                Date and time
+                <input id="meetingDateTime" type="datetime-local" required />
+              </label>
+              <label>
+                Meeting link
+                <input id="meetingLink" placeholder="https://meet.google.com/..." />
+              </label>
+              <button class="primary-action" type="submit">Schedule meeting</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Scheduled Meetings</h3>
+                <span class="pill">Daily plan</span>
+              </div>
+              <div id="meetingList" class="meeting-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="issues" class="view">
+          <div class="workspace two-column">
+            <form id="issueForm" class="panel form-panel">
+              <div class="panel-heading">
+                <h3>Report Blockage</h3>
+              </div>
+              <label>
+                Related task
+                <select id="issueTask"></select>
+              </label>
+              <label>
+                Reported by
+                <select id="issueMember"></select>
+              </label>
+              <label>
+                Issue details
+                <textarea id="issueText" required rows="5" placeholder="Supplier delayed today's vegetable load"></textarea>
+              </label>
+              <button class="primary-action" type="submit">Report issue</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Open Blockages</h3>
+                <span class="pill">Manager review</span>
+              </div>
+              <div id="issueList" class="issue-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="doneDialog">
+      <form id="doneForm" method="dialog" class="dialog-panel">
+        <div>
+          <p class="eyebrow">Completion proof</p>
+          <h3 id="doneTaskTitle">Mark task done</h3>
+        </div>
+        <label>
+          Completed time
+          <input id="completedTime" type="datetime-local" required />
+        </label>
+        <label>
+          Photo proof
+          <input id="proofPhoto" type="file" accept="image/*" capture="environment" required />
+        </label>
+        <div id="proofPreview" class="proof-preview"></div>
+        <div class="dialog-actions">
+          <button id="cancelDone" class="secondary-action" type="button">Cancel</button>
+          <button class="primary-action" type="submit">Save proof</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="adminDialog">
+      <form id="adminForm" method="dialog" class="dialog-panel">
+        <div>
+          <p class="eyebrow">Manager access</p>
+          <h3>Admin Login</h3>
+        </div>
+        <label>
+          Admin PIN
+          <input id="adminPin" type="password" required placeholder="Default: admin123" />
+        </label>
+        <p id="adminError" class="form-error"></p>
+        <div class="dialog-actions">
+          <button id="cancelAdmin" class="secondary-action" type="button">Cancel</button>
+          <button class="primary-action" type="submit">Login</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
